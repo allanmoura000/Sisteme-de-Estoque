@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listar Vendas - StockControl ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #000000;
+            --primary-light: #FFD700;
+            --secondary-dark: #121212;
+            --secondary-light: #FFEC8B;
+            --text-light: #FFFFFF;
+            --text-dark: #333333;
+            --accent: #FFA500;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Layout Principal */
+        .container {
+            display: flex;
+            width: 100%;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: var(--header-height);
+            border-right: 1px solid rgba(255, 215, 0, 0.2);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .sidebar-header h2 {
+            color: var(--primary-light);
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255, 215, 0, 0.1);
+            border-left: 3px solid var(--primary-light);
+            color: var(--primary-light);
+        }
+        
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .submenu {
+            padding-left: 40px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .submenu.show {
+            max-height: 500px;
+        }
+        
+        .submenu-item {
+            padding: 10px 0;
+            display: block;
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        
+        .submenu-item:hover {
+            color: var(--primary-light);
+        }
+        
+        /* Conteúdo Principal */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            padding-top: calc(var(--header-height) + 20px);
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background-color: var(--secondary-dark);
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 90;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--primary-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-right: 15px;
+            display: none;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .notification-icon, .logout-btn {
+            color: var(--text-light);
+            font-size: 1.2rem;
+            margin-left: 15px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .notification-icon:hover, .logout-btn:hover {
+            color: var(--primary-light);
+        }
+        
+        /* Filtros */
+        .filters-container {
+            background-color: var(--secondary-dark);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .filters-title {
+            font-size: 1.2rem;
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+        
+        .filters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        
+        .btn-primary:hover {
+            background-color: #FFC400;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-light);
+            border: 1px solid var(--primary-light);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+        
+        /* Tabela */
+        .table-container {
+            background-color: var(--secondary-dark);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-title {
+            font-size: 1.2rem;
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: rgba(255, 215, 0, 0.1);
+            color: var(--primary-light);
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ddd;
+        }
+        
+        tr:hover td {
+            background-color: rgba(255, 215, 0, 0.05);
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-finalizada {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+        }
+        
+        .status-pendente {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+        
+        .status-cancelada {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #ddd;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: color 0.2s;
+        }
+        
+        .action-btn:hover {
+            color: var(--primary-light);
+        }
+        
+        .action-btn.view {
+            color: var(--info);
+        }
+        
+        .action-btn.edit {
+            color: var(--warning);
+        }
+        
+        .action-btn.delete {
+            color: var(--danger);
+        }
+        
+        /* Paginação */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            background: none;
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .pagination-btn:hover, .pagination-btn.active {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .header {
+                left: 0;
+            }
+            
+            .toggle-sidebar {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .filters-row {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>StockControl ERP</h2>
+        </div>
+        <div class="sidebar-menu">
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <div class="menu-item">
+                <i class="fas fa-boxes"></i>
+                <span>Produtos</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu show">
+                <a href="cadastrar-produto.html" class="submenu-item">Cadastrar Produto</a>
+                <a href="listar-produtos.html" class="submenu-item">Listar Produtos</a>
+                <a href="importar-produtos.html" class="submenu-item">Importar Produtos</a>
+                <a href="categorias.html" class="submenu-item">Categorias</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-warehouse"></i>
+                <span>Depósitos</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="gerenciar-depositos.html" class="submenu-item">Gerenciar Depósitos</a>
+                <a href="transferencias.html" class="submenu-item">Transferências</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Movimentações</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="nova-movimentacao.html" class="submenu-item">Nova Movimentação</a>
+                <a href="historico-movimentacoes.html" class="submenu-item">Histórico</a>
+                <a href="tipos-movimentacao.html" class="submenu-item">Tipos de Movimentação</a>
+            </div>
+            
+            <div class="menu-item active">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Vendas</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu show">
+                <a href="nova-venda.html" class="submenu-item">Nova Venda</a>
+                <a href="listar-vendas.html" class="submenu-item">Listar Vendas</a>
+                <a href="relatorio-vendas.html" class="submenu-item">Relatório de Vendas</a>
+                <a href="clientes.html" class="submenu-item">Gerenciar Clientes</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Relatórios</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="#" class="submenu-item">Estoque Atual</a>
+                <a href="#" class="submenu-item">Produtos Críticos</a>
+                <a href="#" class="submenu-item">Movimentações</a>
+                <a href="#" class="submenu-item">Giro de Estoque</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-file-invoice"></i>
+                <span>Notas Fiscais</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="#" class="submenu-item">Simular Entrada</a>
+                <a href="#" class="submenu-item">Simular Saída</a>
+                <a href="#" class="submenu-item">Histórico</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Usuários</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="#" class="submenu-item">Gerenciar Usuários</a>
+                <a href="#" class="submenu-item">Perfis de Acesso</a>
+                <a href="#" class="submenu-item">Logs do Sistema</a>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Configurações</span>
+                <i class="fas fa-chevron-down ml-auto"></i>
+            </div>
+            <div class="submenu">
+                <a href="#" class="submenu-item">Parâmetros Gerais</a>
+                <a href="#" class="submenu-item">Backup</a>
+                <a href="#" class="submenu-item">Integrações</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="toggle-sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">Listar Vendas</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">AD</div>
+                    <span>Admin User</span>
+                </div>
+                <i class="fas fa-bell notification-icon"></i>
+                <i class="fas fa-sign-out-alt logout-btn"></i>
+            </div>
+        </header>
+
+        <!-- Filtros -->
+        <div class="filters-container">
+            <div class="filters-header">
+                <div class="filters-title">Filtros</div>
+                <button class="btn btn-secondary" onclick="limparFiltros()">
+                    <i class="fas fa-times"></i> Limpar
+                </button>
+            </div>
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label for="data-inicio">Data Início</label>
+                    <input type="date" id="data-inicio">
+                </div>
+                <div class="filter-group">
+                    <label for="data-fim">Data Fim</label>
+                    <input type="date" id="data-fim">
+                </div>
+                <div class="filter-group">
+                    <label for="cliente-filtro">Cliente</label>
+                    <select id="cliente-filtro">
+                        <option value="">Todos os clientes</option>
+                        <option value="1">João Silva</option>
+                        <option value="2">Maria Santos</option>
+                        <option value="3">Pedro Oliveira</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="status-filtro">Status</label>
+                    <select id="status-filtro">
+                        <option value="">Todos os status</option>
+                        <option value="finalizada">Finalizada</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="vendedor-filtro">Vendedor</label>
+                    <select id="vendedor-filtro">
+                        <option value="">Todos os vendedores</option>
+                        <option value="1">Admin User</option>
+                        <option value="2">João Vendedor</option>
+                        <option value="3">Maria Vendedora</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-primary" onclick="aplicarFiltros()">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Vendas -->
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">Vendas Realizadas</div>
+                <div class="table-actions">
+                    <button class="btn btn-primary" onclick="exportarVendas()">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn btn-secondary" onclick="imprimirRelatorio()">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nº Venda</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th>Vendedor</th>
+                        <th>Itens</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="vendas-tbody">
+                    <!-- Dados das vendas serão inseridos aqui -->
+                </tbody>
+            </table>
+            
+            <!-- Paginação -->
+            <div class="pagination">
+                <button class="pagination-btn" onclick="mudarPagina(1)">
+                    <i class="fas fa-angle-double-left"></i>
+                </button>
+                <button class="pagination-btn" onclick="mudarPagina(1)">
+                    <i class="fas fa-angle-left"></i>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn" onclick="mudarPagina(2)">2</button>
+                <button class="pagination-btn" onclick="mudarPagina(3)">3</button>
+                <button class="pagination-btn" onclick="mudarPagina(2)">
+                    <i class="fas fa-angle-right"></i>
+                </button>
+                <button class="pagination-btn" onclick="mudarPagina(5)">
+                    <i class="fas fa-angle-double-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de exemplo das vendas
+        let vendas = [
+            {
+                id: 1,
+                numero: 'V-001',
+                data: '2024-01-15',
+                cliente: 'João Silva',
+                vendedor: 'Admin User',
+                itens: 3,
+                total: 4750.00,
+                status: 'finalizada'
+            },
+            {
+                id: 2,
+                numero: 'V-002',
+                data: '2024-01-16',
+                cliente: 'Maria Santos',
+                vendedor: 'João Vendedor',
+                itens: 2,
+                total: 2250.00,
+                status: 'finalizada'
+            },
+            {
+                id: 3,
+                numero: 'V-003',
+                data: '2024-01-17',
+                cliente: 'Pedro Oliveira',
+                vendedor: 'Maria Vendedora',
+                itens: 1,
+                total: 450.00,
+                status: 'pendente'
+            },
+            {
+                id: 4,
+                numero: 'V-004',
+                data: '2024-01-18',
+                cliente: 'João Silva',
+                vendedor: 'Admin User',
+                itens: 4,
+                total: 3200.00,
+                status: 'cancelada'
+            },
+            {
+                id: 5,
+                numero: 'V-005',
+                data: '2024-01-19',
+                cliente: 'Maria Santos',
+                vendedor: 'João Vendedor',
+                itens: 2,
+                total: 1800.00,
+                status: 'finalizada'
+            }
+        ];
+        
+        // Toggle sidebar em dispositivos móveis
+        document.querySelector('.toggle-sidebar').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+        
+        // Toggle submenus
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            if (item.querySelector('.fa-chevron-down')) {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const submenu = this.nextElementSibling;
+                    submenu.classList.toggle('show');
+                    this.querySelector('.fa-chevron-down').classList.toggle('fa-rotate-180');
+                });
+            }
+        });
+        
+        // Carregar vendas
+        function carregarVendas() {
+            const tbody = document.getElementById('vendas-tbody');
+            tbody.innerHTML = '';
+            
+            vendas.forEach(venda => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${venda.numero}</td>
+                    <td>${formatarData(venda.data)}</td>
+                    <td>${venda.cliente}</td>
+                    <td>${venda.vendedor}</td>
+                    <td>${venda.itens} itens</td>
+                    <td>R$ ${venda.total.toFixed(2)}</td>
+                    <td><span class="status-badge status-${venda.status}">${venda.status.charAt(0).toUpperCase() + venda.status.slice(1)}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="visualizarVenda(${venda.id})" title="Visualizar">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn edit" onclick="editarVenda(${venda.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn" onclick="imprimirVenda(${venda.id})" title="Imprimir">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="cancelarVenda(${venda.id})" title="Cancelar">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Format data
+        function formatarData(data) {
+            const [ano, mes, dia] = data.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+        
+        // Aplicar filtros
+        function aplicarFiltros() {
+            const dataInicio = document.getElementById('data-inicio').value;
+            const dataFim = document.getElementById('data-fim').value;
+            const cliente = document.getElementById('cliente-filtro').value;
+            const status = document.getElementById('status-filtro').value;
+            const vendedor = document.getElementById('vendedor-filtro').value;
+            
+            // Aqui seria feita a filtragem real dos dados
+            console.log('Aplicando filtros:', { dataInicio, dataFim, cliente, status, vendedor });
+            
+            // Simular filtragem
+            alert('Filtros aplicados com sucesso!');
+        }
+        
+        // Limpar filtros
+        function limparFiltros() {
+            document.getElementById('data-inicio').value = '';
+            document.getElementById('data-fim').value = '';
+            document.getElementById('cliente-filtro').value = '';
+            document.getElementById('status-filtro').value = '';
+            document.getElementById('vendedor-filtro').value = '';
+            
+            // Recarregar dados sem filtros
+            carregarVendas();
+        }
+        
+        // Visualizar venda
+        function visualizarVenda(id) {
+            const venda = vendas.find(v => v.id === id);
+            if (venda) {
+                alert(`Visualizando venda ${venda.numero}\nCliente: ${venda.cliente}\nTotal: R$ ${venda.total.toFixed(2)}`);
+            }
+        }
+        
+        // Editar venda
+        function editarVenda(id) {
+            const venda = vendas.find(v => v.id === id);
+            if (venda) {
+                if (venda.status === 'finalizada') {
+                    alert('Não é possível editar uma venda finalizada!');
+                } else {
+                    alert(`Editando venda ${venda.numero}`);
+                    // Redirecionar para página de edição
+                    // window.location.href = `editar-venda.html?id=${id}`;
+                }
+            }
+        }
+        
+        // Imprimir venda
+        function imprimirVenda(id) {
+            const venda = vendas.find(v => v.id === id);
+            if (venda) {
+                alert(`Imprimindo venda ${venda.numero}`);
+                // Abrir modal de impressão ou redirecionar para página de impressão
+            }
+        }
+        
+        // Cancelar venda
+        function cancelarVenda(id) {
+            const venda = vendas.find(v => v.id === id);
+            if (venda) {
+                if (venda.status === 'finalizada') {
+                    alert('Não é possível cancelar uma venda finalizada!');
+                } else if (venda.status === 'cancelada') {
+                    alert('Esta venda já foi cancelada!');
+                } else {
+                    if (confirm(`Tem certeza que deseja cancelar a venda ${venda.numero}?`)) {
+                        venda.status = 'cancelada';
+                        carregarVendas();
+                        alert('Venda cancelada com sucesso!');
+                    }
+                }
+            }
+        }
+        
+        // Exportar vendas
+        function exportarVendas() {
+            alert('Exportando dados das vendas...');
+            // Implementar exportação para Excel, PDF, etc.
+        }
+        
+        // Imprimir relatório
+        function imprimirRelatorio() {
+            alert('Imprimindo relatório de vendas...');
+            // Implementar impressão do relatório
+        }
+        
+        // Mudar página
+        function mudarPagina(pagina) {
+            console.log(`Mudando para página ${pagina}`);
+            // Implementar paginação
+        }
+        
+        // Carregar dados iniciais
+        window.onload = function() {
+            carregarVendas();
+        };
+    </script>
+</body>
+</html> 
